@@ -1,7 +1,35 @@
-import React from 'react'
-import Forgetpage from './forgetpage.jsx'
+import {  useState } from 'react'
+// import Forgetpage from './forgetpage.jsx'
+import { Link,useNavigate } from 'react-router-dom';
+import api from '../../service/api';
+
+
+
 const Login = () => {
-    const [isLoginMode,setisLoginMode]=React.useState(true);
+    const [isLoginMode,setisLoginMode]=useState(true);
+    const [formData,setFormData]=useState({
+        useremail:"",
+        userpass:""
+    });
+
+    const navigate=useNavigate()
+
+    const handleChange=(e)=>{
+        setFormData({...formData,[e.target.name]:e.target.value})
+    }
+
+    const handleSubmit=async(e)=>{
+        e.preventDefault()
+        try{
+            const res=await api.post("login/",formData);
+            localStorage.setItem("token",res.data.access);
+            navigate('/dashboard');
+        }
+        catch{
+            alert("Invalid Credentails")
+        }
+    };
+
     return (
     <div className='flex justify-center bg-purple-800 w-full h-screen items-center '>
     <div className=' w-[390px] bg-gray-100 rounded-2xl p-9 shadow-xl  '>
@@ -26,29 +54,29 @@ const Login = () => {
                 {/* Shared info */}
                 <div>
                 <div className='flex flex-col gap-3'>
-                <input type="text" placeholder='l_user' required 
+                <input  type="text" placeholder='l_user' name='username'  onChange={handleChange} required 
                 className= 'w-full p-3 border-gray-300 border-b-2 outline-none focus:border-purple-500 placeholder-purple-600'/>
-                <input type="password" placeholder="l_pass" required 
+                <input  type="password" placeholder="l_pass" name='password' onChange={handleChange} required 
                 className='p-3 border-b-2 outline-none focus:border-purple-500 placeholder-purple-600 text-sm' 
                 />
                 
                 {/* Sign Up */}
                 {!isLoginMode && (
-                    <input type="password" placeholder='Confirm Password' required
+                    <input type="password" placeholder='Confirm Password' name='c_password' required
                     className='p-3 border-b-2 outline-none focus:border-purple-500 placeholder-purple-600 text-sm'
                     />)}
                 </div>
                 <div>
                     {isLoginMode && (
                         <div className='text-right mt-2 text-purple-600 text-sm'>
-                           <a href="Forgetpage">Forget Password?</a>
+                           <Link to="/forget">Forget Password?</Link>
                         </div>
                     )
                     }
                 </div>
                 <div className='flex flex-col items-center'>
                     <div className='bg-purple-200 w-fit m-4 p-3 rounded-lg text-purple-500 font-semibold '>
-                        <button className='flex justify-items-center'>{isLoginMode ? "Login" : "Sign up"} </button>
+                        <button onClick={handleSubmit} className='flex justify-items-center'>{isLoginMode ? "Login" : "Sign up"} </button>
                     </div>
                     <p>{isLoginMode ? "Don't have an account? " : "Already have an account?"}
                         <a href="#" onClick={()=> setisLoginMode(!isLoginMode)}>
@@ -62,7 +90,7 @@ const Login = () => {
     </div>
 
     </div>
-  )
+  );
 }
 
-export default Login
+export default Login;
